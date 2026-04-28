@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMS – UC-012</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap');
+  :root {
+    --bg: #0d0f14; --panel: #141720; --border: #252a35;
+    --accent: #00e5a0; --warn: #ff6b35; --info: #4a9eff;
+    --text: #e2e8f0; --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); }
+  header span { color: var(--muted); font-size: 13px; }
+  .container { padding: 24px 32px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .tab { padding: 10px 20px; background: none; border: none; color: var(--muted); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 13px; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover { color: var(--text); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .stat-val { font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 600; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat.warn .stat-val { color: var(--warn); }
+  .stat.info .stat-val { color: var(--info); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+  .badge.ok { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .badge.low { background: rgba(255,107,53,0.1); color: var(--warn); }
+  .badge.pending { background: rgba(74,158,255,0.1); color: var(--info); }
+  .badge.approved { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .badge.received { background: rgba(100,116,139,0.2); color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .card-title { padding: 16px 20px; border-bottom: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--accent); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  input, select { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; }
+  input:focus, select:focus { border-color: var(--accent); }
+  .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #00c989; }
+  .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .form-actions { padding: 0 20px 20px; display: flex; gap: 10px; }
+  .alert { padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+  .alert-warn { background: rgba(255,107,53,0.1); border: 1px solid rgba(255,107,53,0.3); color: var(--warn); }
+  .alert-ok { background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.3); color: var(--accent); }
+  #msg { position: fixed; top: 20px; right: 20px; z-index: 999; max-width: 320px; display: none; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>▣ IMS</h1>
+  <span>UC-012 · Inventory Management System</span>
+  <span style="margin-left:auto;color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:12px;" id="clock"></span>
+</header>
+
+<div id="msg"></div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+    <button class="tab" onclick="showTab('products')">Products</button>
+    <button class="tab" onclick="showTab('stock')">Stock Movement</button>
+    <button class="tab" onclick="showTab('po')">Purchase Orders</button>
+    <button class="tab" onclick="showTab('audit')">Audit Trail</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="section active" id="dashboard">
+    <div class="stats" id="stats"></div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">⚠ Low Stock Alerts</div>
+        <table><thead><tr><th>SKU</th><th>Product</th><th>Stock</th><th>Reorder At</th></tr></thead>
+        <tbody id="lowStockTable"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-title">↻ Recent Movements</div>
+        <table><thead><tr><th>SKU</th><th>Type</th><th>Qty</th><th>Time</th></tr></thead>
+        <tbody id="movementsTable"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="section" id="products">
+    <div class="two-col" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title">+ Add Product</div>
+        <div class="form-grid">
+          <div class="form-group"><label>SKU</label><input id="p-sku" placeholder="SKU004"></div>
+          <div class="form-group"><label>Name</label><input id="p-name" placeholder="Product Name"></div>
+          <div class="form-group"><label>Category</label><input id="p-cat" placeholder="Electronics"></div>
+          <div class="form-group"><label>Unit</label><input id="p-unit" placeholder="piece"></div>
+          <div class="form-group"><label>Reorder Level</label><input id="p-reorder" type="number" placeholder="10"></div>
+          <div class="form-group"><label>Supplier ID</label><input id="p-sup" placeholder="SUP001"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="addProduct()">Add Product</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">✦ Suppliers</div>
+        <table><thead><tr><th>ID</th><th>Name</th><th>Lead Days</th></tr></thead>
+        <tbody id="suppliersTable"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">All Products</div>
+      <table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Stock</th><th>Reorder Lvl</th><th>Status</th></tr></thead>
+      <tbody id="productsTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- STOCK MOVEMENT -->
+  <div class="section" id="stock">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">↑↓ Record Stock Movement</div>
+        <div class="form-grid">
+          <div class="form-group"><label>SKU</label><input id="s-sku" placeholder="SKU001"></div>
+          <div class="form-group"><label>Type</label>
+            <select id="s-type">
+              <option value="RECEIPT">RECEIPT (+qty)</option>
+              <option value="SALE">SALE (-qty)</option>
+              <option value="ADJUSTMENT">ADJUSTMENT (±qty) *Approval</option>
+              <option value="RETURN">RETURN (+qty)</option>
+              <option value="WRITE_OFF">WRITE_OFF (-qty) *Approval</option>
+              <option value="TRANSFER">TRANSFER (±qty)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Quantity</label><input id="s-qty" type="number" placeholder="5"></div>
+          <div class="form-group"><label>Staff ID</label><input id="s-staff" placeholder="STAFF001"></div>
+          <div class="form-group" style="grid-column:span 2"><label>Reason</label><input id="s-reason" placeholder="Reason for adjustment..."></div>
+          <div class="form-group"><label>Manager Approved</label>
+            <select id="s-approved"><option value="false">No</option><option value="true">Yes</option></select>
+          </div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="recordMovement()">Record Movement</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Movement Types Reference</div>
+        <table>
+          <thead><tr><th>Type</th><th>Effect</th><th>Approval?</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">RECEIPT</td><td>+quantity</td><td><span class="badge ok">No</span></td></tr>
+            <tr><td class="mono">SALE</td><td>-quantity</td><td><span class="badge ok">No</span></td></tr>
+            <tr><td class="mono">ADJUSTMENT</td><td>+/- quantity</td><td><span class="badge low">Yes</span></td></tr>
+            <tr><td class="mono">RETURN</td><td>+quantity</td><td><span class="badge ok">No</span></td></tr>
+            <tr><td class="mono">WRITE_OFF</td><td>-quantity</td><td><span class="badge low">Yes</span></td></tr>
+            <tr><td class="mono">TRANSFER</td><td>+/- quantity</td><td><span class="badge ok">No</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PURCHASE ORDERS -->
+  <div class="section" id="po">
+    <div class="two-col" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title">+ Create Purchase Order</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Supplier ID</label><input id="po-sup" placeholder="SUP001"></div>
+          <div class="form-group"><label>SKU</label><input id="po-sku" placeholder="SKU001"></div>
+          <div class="form-group"><label>Quantity</label><input id="po-qty" type="number" placeholder="20"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="createPO()">Create PO</button></div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div class="card-title" style="padding:0 0 12px;border:none">Approve / Receive PO</div>
+        <div class="form-group" style="margin-bottom:10px"><label>PO ID</label><input id="po-action-id" placeholder="PO-1234567890"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-primary" onclick="approvePO()">Approve</button>
+          <button class="btn btn-secondary" onclick="receivePO()">Receive GRN</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">All Purchase Orders</div>
+      <table><thead><tr><th>PO ID</th><th>Supplier</th><th>Items</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody id="poTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- AUDIT TRAIL -->
+  <div class="section" id="audit">
+    <div class="card">
+      <div class="card-title">🔒 Immutable Audit Trail — All Stock Movements</div>
+      <table>
+        <thead><tr><th>Movement ID</th><th>SKU</th><th>Type</th><th>Qty</th><th>Reason</th><th>Staff</th><th>Timestamp</th></tr></thead>
+        <tbody id="auditTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['dashboard','products','stock','po','audit'][i]===name));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  if(name==='dashboard') loadDashboard();
+  if(name==='products') loadProducts();
+  if(name==='po') loadPOs();
+  if(name==='audit') loadAudit();
+}
+
+function notify(msg, ok=true) {
+  const el = document.getElementById('msg');
+  el.innerHTML = `<div class="alert ${ok?'alert-ok':'alert-warn'}">${msg}</div>`;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none', 3500);
+}
+
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(API+path, opts);
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+async function loadDashboard() {
+  const d = await api('/warehouse/dashboard');
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-val">${d.totalProducts}</div><div class="stat-label">Total Products</div></div>
+    <div class="stat info"><div class="stat-val">${d.totalSuppliers}</div><div class="stat-label">Suppliers</div></div>
+    <div class="stat warn"><div class="stat-val">${d.lowStockAlerts.length}</div><div class="stat-label">Low Stock Alerts</div></div>
+    <div class="stat"><div class="stat-val">${d.pendingPOs}</div><div class="stat-label">Pending POs</div></div>`;
+  document.getElementById('lowStockTable').innerHTML = d.lowStockAlerts.length
+    ? d.lowStockAlerts.map(p=>`<tr><td class="mono">${p.sku}</td><td>${p.name}</td><td style="color:var(--warn)">${p.currentStock}</td><td>${p.reorderLevel}</td></tr>`).join('')
+    : '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">No alerts</td></tr>';
+  document.getElementById('movementsTable').innerHTML = d.recentMovements.length
+    ? d.recentMovements.map(m=>`<tr><td class="mono">${m.sku}</td><td><span class="badge ${m.type==='RECEIPT'||m.type==='RETURN'?'ok':'low'}">${m.type}</span></td><td>${m.quantity}</td><td style="color:var(--muted);font-size:11px">${new Date(m.timestamp).toLocaleTimeString()}</td></tr>`).join('')
+    : '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">No movements yet</td></tr>';
+}
+
+async function loadProducts() {
+  const [prods, sups] = await Promise.all([api('/products'), api('/suppliers')]);
+  document.getElementById('productsTable').innerHTML = prods.map(p=>`
+    <tr><td class="mono">${p.sku}</td><td>${p.name}</td><td>${p.category}</td>
+    <td style="color:${p.currentStock<=p.reorderLevel?'var(--warn)':'var(--accent)'}">${p.currentStock} ${p.unit}</td>
+    <td>${p.reorderLevel}</td>
+    <td><span class="badge ${p.currentStock<=p.reorderLevel?'low':'ok'}">${p.currentStock<=p.reorderLevel?'LOW STOCK':'OK'}</span></td></tr>`).join('');
+  document.getElementById('suppliersTable').innerHTML = sups.map(s=>`
+    <tr><td class="mono">${s.supplierId}</td><td>${s.name}</td><td>${s.leadTimeDays}d</td></tr>`).join('');
+}
+
+async function loadPOs() {
+  const pos = await api('/purchase-orders');
+  document.getElementById('poTable').innerHTML = pos.length
+    ? pos.map(p=>`<tr><td class="mono" style="font-size:11px">${p.poId}</td><td>${p.supplierId}</td>
+      <td>${p.items.map(i=>i.sku+'×'+i.quantity).join(', ')}</td>
+      <td><span class="badge ${p.status==='PENDING'?'pending':p.status==='APPROVED'?'approved':'received'}">${p.status}</span></td>
+      <td style="color:var(--muted);font-size:11px">${new Date(p.createdDate).toLocaleDateString()}</td></tr>`).join('')
+    : '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:20px">No purchase orders</td></tr>';
+}
+
+async function loadAudit() {
+  const audit = await api('/warehouse/audit');
+  document.getElementById('auditTable').innerHTML = audit.length
+    ? audit.map(m=>`<tr>
+      <td class="mono" style="font-size:10px">${m.movementId.slice(0,8)}…</td>
+      <td class="mono">${m.sku}</td>
+      <td><span class="badge ${['RECEIPT','RETURN'].includes(m.type)?'ok':'low'}">${m.type}</span></td>
+      <td>${m.quantity}</td><td>${m.reason||'—'}</td><td>${m.staffId}</td>
+      <td style="color:var(--muted);font-size:11px">${new Date(m.timestamp).toLocaleString()}</td></tr>`).join('')
+    : '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:20px">No audit records</td></tr>';
+}
+
+async function addProduct() {
+  try {
+    await api('/products','POST',{
+      sku:document.getElementById('p-sku').value,
+      name:document.getElementById('p-name').value,
+      category:document.getElementById('p-cat').value,
+      unit:document.getElementById('p-unit').value,
+      reorderLevel:+document.getElementById('p-reorder').value,
+      supplierId:document.getElementById('p-sup').value
+    });
+    notify('Product added!'); loadProducts();
+  } catch(e) { notify(e.message, false); }
+}
+
+async function recordMovement() {
+  try {
+    const sku = document.getElementById('s-sku').value;
+    const type = document.getElementById('s-type').value;
+    const d = await api(`/products/${sku}/stock`,'PATCH',{
+      quantity:+document.getElementById('s-qty').value,
+      type, reason:document.getElementById('s-reason').value,
+      staffId:document.getElementById('s-staff').value,
+      approved: document.getElementById('s-approved').value==='true'
+    });
+    notify(`${type} recorded. Stock: ${d.product.currentStock}${d.lowStock?' ⚠ Low stock!':''}`);
+    loadDashboard();
+  } catch(e) { notify(e.message, false); }
+}
+
+async function createPO() {
+  try {
+    const po = await api('/purchase-orders','POST',{
+      supplierId:document.getElementById('po-sup').value,
+      items:[{sku:document.getElementById('po-sku').value, quantity:+document.getElementById('po-qty').value}]
+    });
+    notify(`PO created: ${po.poId}`); loadPOs();
+  } catch(e) { notify(e.message, false); }
+}
+
+async function approvePO() {
+  try {
+    const id = document.getElementById('po-action-id').value;
+    await api(`/purchase-orders/${id}/approve`,'PATCH');
+    notify('PO Approved!'); loadPOs();
+  } catch(e) { notify(e.message, false); }
+}
+
+async function receivePO() {
+  try {
+    const id = document.getElementById('po-action-id').value;
+    const po = await api(`/purchase-orders`);
+    const found = po.find(p=>p.poId===id);
+    if(!found) throw new Error('PO not found');
+    await api(`/purchase-orders/${id}/receive`,'POST',{
+      receivedItems: found.items, staffId:'STAFF001'
+    });
+    notify('GRN recorded! Stock updated.'); loadPOs(); loadDashboard();
+  } catch(e) { notify(e.message, false); }
+}
+
+// Clock
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString();},1000);
+
+// Init
+loadDashboard();
+</script>
+</body>
+</html>
